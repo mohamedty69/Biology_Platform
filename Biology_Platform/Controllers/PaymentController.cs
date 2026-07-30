@@ -9,7 +9,7 @@ namespace Biology_Platform.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
+    [Authorize(Roles ="Student")]
     public class PaymentController : ControllerBase
     {
         private readonly IPaymentServics _paymentService;

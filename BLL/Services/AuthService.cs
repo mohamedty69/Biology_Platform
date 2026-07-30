@@ -58,12 +58,12 @@ namespace BLL.Services
             if (user != null)
             {
                 var checkPass = await _userManager.CheckPasswordAsync(user,loginUser.Password);
-                //if (checkPass && (user.AccountStatus == AccountStatus.Approved))
-                //{
-                    var result = await _tokenService.CreateTokenAsync(user);
-                    return result;
-                //}
-                if (user.AccountStatus == AccountStatus.Pending)
+                    if (checkPass && (user.AccountStatus == AccountStatus.Approved))
+                    {
+                        var result = await _tokenService.CreateTokenAsync(user);
+                        return result;
+                    }   
+                    if (user.AccountStatus == AccountStatus.Pending)
                     return new AuthResponseDto
                     {
                         IsAuthenticated = false,
