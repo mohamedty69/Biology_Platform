@@ -5,11 +5,11 @@ using System.Text;
 
 namespace BLL.IServices
 {
-    public interface IPaymntServics
+    public interface IPaymentServics
     {
         public Task<PaymentResponseDto> InitiatePaymentAsync(string studentId, PaymentRequestDto dto);
         public Task<List<PendingPaymentDto>> GetPendingPaymentsAsync();
-        public Task<bool> ApprovePaymentAsync(int paymentId);
-        public Task<bool> RejectPaymentAsync(int paymentId);
+        public Task ApprovePaymentAsync(int paymentId);
+        public Task RejectPaymentAsync(int paymentId);
     }
 }

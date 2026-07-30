@@ -11,6 +11,7 @@ namespace DAL.IConfiguration
         public ICourseRepo CourseRepo { get; }
         public IEnrollmentRepo EnrollmentRepo { get; }
         public IPaymentRepo PaymentRepo { get; }
+        public IUserRepo UserRepo { get; }
         public Task CompleteAsync();
     }
 }

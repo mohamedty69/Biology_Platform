@@ -1,5 +1,7 @@
+using BLL.DTOs.User;
 using BLL.IServices;
 using BLL.Mapping.UserMapping.IncomingData;
+using BLL.Mapping.UserMapping.OutcomingData;
 using BLL.Services;
 using DAL.Data;
 using DAL.IConfiguration;
@@ -26,7 +28,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(opt =>
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
-builder.Services.AddAutoMapper(cfg => { }, typeof(RegisterProfile));
+builder.Services.AddAutoMapper(cfg => { }, typeof(RegisterProfile)
+    , typeof(PendingUsersProfile));
 builder.Services.AddAuthentication(option =>
 {
     option.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -46,7 +49,8 @@ builder.Services.AddAuthentication(option =>
     };
 });
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-builder.Services.AddScoped<IPaymntServics, PaymentService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IPaymentServics, PaymentService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 

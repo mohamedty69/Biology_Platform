@@ -9,13 +9,39 @@ using System.Text;
 
 namespace BLL.Services
 {
-    public class PaymentService : IPaymntServics
+    public class PaymentService : IPaymentServics
     {
         private readonly IUnitOfWork _unitOfWork;
 
         public PaymentService(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
+        }
+        private Enrollment InitiateEnrollment(string studentId, Payment payment, EnrollmentType etype, EnrollmentStatus eStatus, int courseId, Course course)
+        {
+            return new Enrollment()
+            {
+                ApplicationUserId = studentId,
+                CourseId = course.CourseId,
+                EnrollmentType = EnrollmentType.Online,
+                Status = EnrollmentStatus.Pending,
+                Payment = payment,
+                Course = course
+            };
+        }
+        private Payment InitiatePayment(decimal amount, string referenceNumber , string studentId, PaymentMethod pMethod, string senderNumber
+            , PaymentStatus pStatus)
+        {
+            return new Payment()
+            {
+                ApplicationUserId = studentId,
+                Amount = amount,
+                ReferenceNumber = referenceNumber,
+                Status = pStatus,
+                PaymentMethod = pMethod,
+                SenderNumber = senderNumber,
+                CreatedAt = DateTime.UtcNow
+            };
         }
 
         public async Task<PaymentResponseDto> InitiatePaymentAsync(string studentId, PaymentRequestDto dto)
@@ -32,26 +58,9 @@ namespace BLL.Services
                     }
                     var referenceNumber = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8)}";
                     var amount = course.Price;
-                    var payment = new Payment()
-                    {
-                        Amount = amount,
-                        ReferenceNumber = referenceNumber,
-                        ApplicationUserId = studentId,
-                        PaymentMethod = dto.PaymentMethod,
-                        SenderNumber = dto.SendPhoneNumber,
-                        Status = PaymentStatus.Pending,
-                        CreatedAt = DateTime.UtcNow
-                    };
-                var enrollmentCourse = await _unitOfWork.CourseRepo.GetById(dto.CourseId);
-                    var enrollment = new Enrollment()
-                    {
-                        ApplicationUserId = studentId,
-                        CourseId = course.CourseId,
-                        EnrollmentType = EnrollmentType.Online,
-                        Status = EnrollmentStatus.Pending,
-                        Payment = payment,
-                        Course = enrollmentCourse,
-                    };
+                    var payment = InitiatePayment(amount, referenceNumber, studentId, dto.PaymentMethod, dto.SendPhoneNumber, PaymentStatus.Pending);
+                    var enrollmentCourse = await _unitOfWork.CourseRepo.GetById(dto.CourseId);
+                    var enrollment = InitiateEnrollment(studentId, payment, EnrollmentType.Online, EnrollmentStatus.Pending, course.CourseId, enrollmentCourse);
                      await _unitOfWork.PaymentRepo.Add(payment);
                      await _unitOfWork.EnrollmentRepo.Add(enrollment);
                      await _unitOfWork.CompleteAsync();
@@ -89,7 +98,7 @@ namespace BLL.Services
                 }).ToList();
             return pendingPaymentList;
         }
-        public async Task<bool> ApprovePaymentAsync(int paymentId)
+        public async System.Threading.Tasks.Task ApprovePaymentAsync(int paymentId)
         {
             var payment = await _unitOfWork.PaymentRepo.GetPaymentWithEnrollmentAsync(paymentId);
 
@@ -108,9 +117,8 @@ namespace BLL.Services
             enrollment.Status = EnrollmentStatus.Active;
             payment.PaidAt = DateTime.UtcNow;
             await _unitOfWork.CompleteAsync();
-            return true;
         }
-        public async Task<bool> RejectPaymentAsync(int paymentId)
+        public async System.Threading.Tasks.Task RejectPaymentAsync(int paymentId)
         {
             var payment = await _unitOfWork.PaymentRepo.GetPaymentWithEnrollmentAsync(paymentId);
 
@@ -128,7 +136,6 @@ namespace BLL.Services
 
             enrollment.Status = EnrollmentStatus.Cancelled;
             await _unitOfWork.CompleteAsync();
-            return true;
         }
     }
 }

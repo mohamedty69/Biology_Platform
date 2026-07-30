@@ -12,9 +12,9 @@ namespace Biology_Platform.Controllers
     [Authorize]
     public class PaymentController : ControllerBase
     {
-        private readonly IPaymntServics _paymentService;
+        private readonly IPaymentServics _paymentService;
 
-        public PaymentController(IPaymntServics paymentService)
+        public PaymentController(IPaymentServics paymentService)
         {
             _paymentService = paymentService;
         }
