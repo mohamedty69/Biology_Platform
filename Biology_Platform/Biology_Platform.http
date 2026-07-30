@@ -1,0 +1,6 @@
+@Biology_Platform_HostAddress = http://localhost:5233
+
+GET {{Biology_Platform_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
